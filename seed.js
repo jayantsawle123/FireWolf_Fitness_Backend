@@ -1,11 +1,17 @@
 // backend/seed.js
 import mongoose from "mongoose";
 import dotenv from "dotenv";
-import Plan from "./models/Plan.js";      // 👈 correct file name
-import Trainer from "./models/Trainer.js"; // 👈 correct file name
+import path from "path";
+import { fileURLToPath } from "url";
+import Plan from "./models/Plan.js";
+import Trainer from "./models/Trainer.js";
 
-dotenv.config();
+// ✅ Properly load .env file even if script runs from anywhere
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.join(__dirname, ".env") });
 
+// 🧠 Dummy data
 const plans = [
   {
     name: "Basic",
@@ -34,10 +40,12 @@ const trainers = [
   { name: "Sanya Kapoor", specialty: "Nutrition & Diet", experience: "6 years" },
 ];
 
+// 🌱 Seed Function
 const seedDB = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
     console.log("🔥 MongoDB Connected");
+    console.log("Connected to:", mongoose.connection.name);
 
     // clear old data
     await Plan.deleteMany({});
@@ -50,6 +58,7 @@ const seedDB = async () => {
     console.log("✅ Sample data inserted");
 
     mongoose.connection.close();
+    console.log("🔒 MongoDB connection closed");
   } catch (err) {
     console.error("❌ Seeding error:", err);
     mongoose.connection.close();
